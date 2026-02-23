@@ -3,46 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chroma Smash VR</title>
+    <title>Synthwave Smash VR</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
     <link rel="stylesheet" href="style.css">
     <script src="script.js"></script>
 </head>
 <body>
     <div id="ui-overlay">
-        <h1>Chroma Smash VR</h1>
-        <p>Smash the orbs before time runs out!</p>
+        <h1>Synthwave Smash</h1>
+        <p>Ride the grid. Blast the shapes!</p>
         <button id="start-btn">Start Game</button>
         <div id="score-display">Score: 0</div>
         <div id="time-display">Time: 60</div>
     </div>
 
-    <a-scene xr-mode-ui="enabled: true" renderer="colorManagement: true;">
+    <a-scene xr-mode-ui="enabled: true" renderer="colorManagement: true;" synthwave-world>
         <a-assets>
-            <audio id="smash-sound" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
-            <!-- We can add better sounds later if needed -->
+            <audio id="shoot-sound" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
+            <!-- Blaster model (composed of primitives for simplicity) -->
+            <a-mixin id="blaster" geometry="primitive: box; width: 0.05; height: 0.1; depth: 0.2" material="color: #222; metalness: 0.8; roughness: 0.2"></a-mixin>
+            <a-mixin id="blaster-barrel" geometry="primitive: cylinder; radius: 0.015; height: 0.15" material="color: #00ffff; emissive: #00ffff; emissiveIntensity: 0.5" rotation="90 0 0" position="0 0.02 -0.15"></a-mixin>
         </a-assets>
 
-        <!-- Environment -->
-        <a-entity environment="preset: starry; skyColor: #111; groundColor: #222; grid: 1x1"></a-entity>
+        <!-- Sky & Sun -->
+        <a-sky color="#0a0a1a"></a-sky>
+        <a-circle position="0 5 -50" radius="15" material="color: #ff007f; emissive: #ff007f; emissiveIntensity: 0.8; shader: flat"></a-circle>
+        
+        <!-- Mountains (simple low-poly) -->
+        <a-entity id="mountains" position="0 -1 -40"></a-entity>
+
+        <!-- Moving Grid Ground -->
+        <a-entity id="ground-group">
+            <a-plane position="0 0 0" rotation="-90 0 0" width="100" height="200" material="color: #050510; roughness: 1; metalness: 0"></a-plane>
+            <a-grid id="moving-grid" width="100" height="200" src="" color="#00ffff" position="0 0.01 0" rotation="-90 0 0"></a-grid>
+        </a-entity>
 
         <!-- Player Rig -->
         <a-entity id="rig" position="0 0 0">
             <a-camera position="0 1.6 0" look-controls="pointerLockEnabled: false">
-                <a-entity cursor="rayOrigin: mouse;" raycaster="objects: .smashable"></a-entity>
+                <!-- Fallback cursor for desktop testing -->
+                <a-entity cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .smashable"></a-entity>
+                
                 <!-- HUD text inside VR -->
-                <a-entity id="vr-score" text="value: Score: 0; align: center; width: 2; color: white" position="-0.5 -0.3 -1"></a-entity>
-                <a-entity id="vr-time" text="value: Time: 60; align: center; width: 2; color: white" position="0.5 -0.3 -1"></a-entity>
+                <a-entity id="vr-score" text="value: Score: 0; align: center; width: 3; color: #00ffff" position="-1 -0.5 -1.5"></a-entity>
+                <a-entity id="vr-time" text="value: Time: 60; align: center; width: 3; color: #ff00ff" position="1 -0.5 -1.5"></a-entity>
+                
+                <!-- Vehicle Dashboard/Windshield -->
+                <a-entity geometry="primitive: plane; width: 3; height: 0.5" material="color: #111; opacity: 0.8; transparent: true" position="0 -0.8 -1" rotation="-30 0 0">
+                    <a-entity geometry="primitive: box; width: 3.2; height: 0.05; depth: 0.1" material="color: #ff00ff; emissive: #ff00ff; emissiveIntensity: 1" position="0 0.25 0"></a-entity>
+                </a-entity>
             </a-camera>
 
-            <!-- Hand Tracking (Quest 3 native hands) -->
-            <a-entity id="left-hand" hand-tracking-controls="hand: left" simple-collider="objects: .smashable"></a-entity>
-            <a-entity id="right-hand" hand-tracking-controls="hand: right" simple-collider="objects: .smashable"></a-entity>
-
-            <!-- Controller Fallback (Quest 3 controllers) -->
-            <a-entity oculus-touch-controls="hand: left" simple-collider="objects: .smashable"></a-entity>
-            <a-entity oculus-touch-controls="hand: right" simple-collider="objects: .smashable"></a-entity>
+            <!-- Left Controller / Blaster -->
+            <a-entity id="left-hand" oculus-touch-controls="hand: left" laser-blaster="hand: left">
+                <a-entity mixin="blaster"></a-entity>
+                <a-entity mixin="blaster-barrel"></a-entity>
+            </a-entity>
+            
+            <!-- Right Controller / Blaster -->
+            <a-entity id="right-hand" oculus-touch-controls="hand: right" laser-blaster="hand: right">
+                <a-entity mixin="blaster"></a-entity>
+                <a-entity mixin="blaster-barrel"></a-entity>
+            </a-entity>
         </a-entity>
 
         <!-- Game Manager Entity -->
