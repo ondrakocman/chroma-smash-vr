@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chroma Smash VR</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    <div id="ui-overlay">
+        <h1>Chroma Smash VR</h1>
+        <p>Smash the orbs before time runs out!</p>
+        <button id="start-btn">Start Game</button>
+        <div id="score-display">Score: 0</div>
+        <div id="time-display">Time: 60</div>
+    </div>
+
+    <a-scene xr-mode-ui="enabled: true" renderer="colorManagement: true;">
+        <a-assets>
+            <audio id="smash-sound" src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav" preload="auto"></audio>
+            <!-- We can add better sounds later if needed -->
+        </a-assets>
+
+        <!-- Environment -->
+        <a-entity environment="preset: starry; skyColor: #111; groundColor: #222; grid: 1x1"></a-entity>
+
+        <!-- Player Rig -->
+        <a-entity id="rig" position="0 0 0">
+            <a-camera position="0 1.6 0" look-controls="pointerLockEnabled: false">
+                <a-entity cursor="rayOrigin: mouse;" raycaster="objects: .smashable"></a-entity>
+                <!-- HUD text inside VR -->
+                <a-entity id="vr-score" text="value: Score: 0; align: center; width: 2; color: white" position="-0.5 -0.3 -1"></a-entity>
+                <a-entity id="vr-time" text="value: Time: 60; align: center; width: 2; color: white" position="0.5 -0.3 -1"></a-entity>
+            </a-camera>
+
+            <!-- Hand Tracking (Quest 3 native hands) -->
+            <a-entity id="left-hand" hand-tracking-controls="hand: left" simple-collider="objects: .smashable"></a-entity>
+            <a-entity id="right-hand" hand-tracking-controls="hand: right" simple-collider="objects: .smashable"></a-entity>
+
+            <!-- Controller Fallback (Quest 3 controllers) -->
+            <a-entity oculus-touch-controls="hand: left" simple-collider="objects: .smashable"></a-entity>
+            <a-entity oculus-touch-controls="hand: right" simple-collider="objects: .smashable"></a-entity>
+        </a-entity>
+
+        <!-- Game Manager Entity -->
+        <a-entity id="game-manager" game-manager></a-entity>
+    </a-scene>
+</body>
+</html>
